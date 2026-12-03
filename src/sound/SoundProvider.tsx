@@ -20,14 +20,17 @@ const SoundContext = createContext<SoundContextValue | null>(null)
 
 const STORAGE_KEY = 'rodion-sfx'
 const SOURCES: Record<SfxName, string> = {
-  hover: '/sounds/ui-hover-tick.wav',
+  hover: '/sounds/ui-hover-tap-soft.wav',
   click: '/sounds/ui-click-press.wav',
 }
-const GAIN: Record<SfxName, number> = { hover: 0.85, click: 1 }
-const PITCH_SPREAD: Record<SfxName, number> = { hover: 0.035, click: 0.025 }
+const TONE: Record<SfxName, { gain: number; lowpass: number; attack: number }> = {
+  hover: { gain: 0.9, lowpass: 3000, attack: 0.005 },
+  click: { gain: 0.85, lowpass: 6500, attack: 0.0015 },
+}
+const PITCH_SPREAD: Record<SfxName, number> = { hover: 0.025, click: 0.025 }
 
 const HOVER_SELECTOR =
-  '.btn, .work-card, .feature__media, .faq__trigger, .site-nav a, .lang a, .lightbox__nav, .lightbox__close'
+  '.btn, .work-card, .feature__media, .faq__trigger, .lightbox__nav, .lightbox__close'
 const CLICK_SELECTOR = 'a, button, [role="button"], summary'
 
 function isDisabled(el: Element) {
@@ -129,17 +132,25 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     if (activeRef.current >= 6) return
 
     const source = ctx.createBufferSource()
+    const filter = ctx.createBiquadFilter()
     const gain = ctx.createGain()
+    const tone = TONE[name]
     source.buffer = buffer
     source.playbackRate.value = 1 + (Math.random() * 2 - 1) * PITCH_SPREAD[name]
-    gain.gain.value = GAIN[name]
-    source.connect(gain)
+    filter.type = 'lowpass'
+    filter.frequency.value = tone.lowpass
+    filter.Q.value = 0.4
+    gain.gain.setValueAtTime(0, ctx.currentTime)
+    gain.gain.linearRampToValueAtTime(tone.gain, ctx.currentTime + tone.attack)
+    source.connect(filter)
+    filter.connect(gain)
     gain.connect(master)
     activeRef.current += 1
 
     source.onended = () => {
       activeRef.current = Math.max(0, activeRef.current - 1)
       source.disconnect()
+      filter.disconnect()
       gain.disconnect()
     }
 
@@ -192,7 +203,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       void ensureRunning().then(() => play('click'))
     }
 
-    const onPointerOver = (event: PointerEvent) => {
+    const onPointerMove = (event: PointerEvent) => {
       if (!enabledRef.current || event.pointerType !== 'mouse') return
       const ctx = ctxRef.current
       if (!ctx || ctx.state !== 'running') return
@@ -204,7 +215,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
       lastHoverRef.current = el
       const now = performance.now()
-      if (now - lastHoverAtRef.current < 70) return
+      if (now - lastHoverAtRef.current < 110) return
       lastHoverAtRef.current = now
       play('hover')
     }
@@ -215,13 +226,13 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     })
     document.addEventListener('keydown', onGesture)
     document.addEventListener('click', onClick)
-    document.addEventListener('pointerover', onPointerOver, { passive: true })
+    document.addEventListener('pointermove', onPointerMove, { passive: true })
 
     return () => {
       document.removeEventListener('pointerdown', onGesture, true)
       document.removeEventListener('keydown', onGesture)
       document.removeEventListener('click', onClick)
-      document.removeEventListener('pointerover', onPointerOver)
+      document.removeEventListener('pointermove', onPointerMove)
     }
   }, [ensureRunning, play])
 

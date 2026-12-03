@@ -159,7 +159,7 @@ html[data-room='final'] .room-light {
     480px 480px,
     96px 96px,
     96px 96px;
-  opacity: 0.6;
+  opacity: 0.54;
 }
 
 .blueprint {
@@ -179,7 +179,7 @@ html[data-room='final'] .room-light {
     480px 480px,
     96px 96px,
     96px 96px;
-  opacity: calc(var(--gopacity, 0) * 1.5);
+  opacity: calc(var(--gopacity, 0) * 1.35);
   mask-image: radial-gradient(
     circle 460px at var(--gx, 70%) var(--gy, 35%),
     #000 0%,
@@ -202,7 +202,7 @@ html[data-room='final'] .room-light {
 
 @media (max-width: 720px) {
   .page-grid {
-    opacity: 0.35;
+    opacity: 0.315;
   }
 }
 

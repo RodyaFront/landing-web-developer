@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { track } from '../lib/analytics'
 
-type SfxName = 'hover' | 'press' | 'release'
+type SfxName = 'hover' | 'tap' | 'press' | 'release'
 
 type SoundContextValue = {
   enabled: boolean
@@ -20,24 +20,31 @@ const SoundContext = createContext<SoundContextValue | null>(null)
 
 const STORAGE_KEY = 'rodion-sfx'
 const SOURCES: Record<SfxName, string> = {
-  hover: '/sounds/ui-hover-drop.wav',
-  press: '/sounds/ui-press-liquid.wav',
-  release: '/sounds/ui-release-liquid.wav',
+  hover: '/sounds/link-tap.mp3',
+  tap: '/sounds/link-tap.mp3',
+  press: '/sounds/btn-down.mp3',
+  release: '/sounds/btn-up.mp3',
 }
-const TONE: Record<SfxName, { gain: number; lowpass: number; attack: number }> = {
-  hover: { gain: 0.75, lowpass: 2200, attack: 0.004 },
-  press: { gain: 0.8, lowpass: 2800, attack: 0.003 },
-  release: { gain: 0.6, lowpass: 3000, attack: 0.003 },
+const TONE: Record<
+  SfxName,
+  { gain: number; lowpass: number; attack: number; rate?: number }
+> = {
+  hover: { gain: 0.07, lowpass: 3000, attack: 0.002, rate: 0.96 },
+  tap: { gain: 0.1, lowpass: 5200, attack: 0.0015 },
+  press: { gain: 0.21, lowpass: 5200, attack: 0.001 },
+  release: { gain: 0.26, lowpass: 4600, attack: 0.001 },
 }
 const PITCH_SPREAD: Record<SfxName, number> = {
   hover: 0.03,
+  tap: 0.02,
   press: 0.02,
   release: 0.03,
 }
 
 const HOVER_SELECTOR =
   '.btn, .work-card, .feature__media, .faq__trigger, .lightbox__nav, .lightbox__close'
-const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary'
+const BUTTON_SELECTOR = '.btn, button, [role="button"], summary'
+const LINK_SELECTOR = 'a[href]'
 
 function isDisabled(el: Element) {
   return el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
@@ -143,7 +150,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const gain = ctx.createGain()
     const tone = TONE[name]
     source.buffer = buffer
-    source.playbackRate.value = 1 + (Math.random() * 2 - 1) * PITCH_SPREAD[name]
+    source.playbackRate.value =
+      (tone.rate ?? 1) * (1 + (Math.random() * 2 - 1) * PITCH_SPREAD[name])
     filter.type = 'lowpass'
     filter.frequency.value = tone.lowpass
     filter.Q.value = 0.4
@@ -214,11 +222,17 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (event.pointerType === 'mouse' && event.button !== 0) return
 
       const target = event.target instanceof Element ? event.target : null
-      const el = target?.closest(INTERACTIVE_SELECTOR)
-      if (!el || el.closest('.sound-toggle') || isDisabled(el)) return
+      const button = target?.closest(BUTTON_SELECTOR)
+      if (button && !button.closest('.sound-toggle') && !isDisabled(button)) {
+        pressedPointerRef.current = { el: button, id: event.pointerId }
+        void ensureRunning().then(() => play('press'))
+        return
+      }
 
-      pressedPointerRef.current = { el, id: event.pointerId }
-      void ensureRunning().then(() => play('press'))
+      const link = target?.closest(LINK_SELECTOR)
+      if (link && !isDisabled(link)) {
+        void ensureRunning().then(() => play('tap'))
+      }
     }
 
     const onPointerUp = (event: PointerEvent) => {
@@ -240,12 +254,18 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (!enabledRef.current || event.repeat) return
 
       const target = event.target instanceof Element ? event.target : null
-      const el = target?.closest(INTERACTIVE_SELECTOR)
-      if (!el || el.closest('.sound-toggle') || isDisabled(el)) return
-      if (!isActivationKey(event, el)) return
+      const button = target?.closest(BUTTON_SELECTOR)
+      if (button && !button.closest('.sound-toggle') && !isDisabled(button)) {
+        if (!isActivationKey(event, button)) return
+        pressedKeyRef.current = { el: button, key: event.key }
+        void ensureRunning().then(() => play('press'))
+        return
+      }
 
-      pressedKeyRef.current = { el, key: event.key }
-      void ensureRunning().then(() => play('press'))
+      const link = target?.closest(LINK_SELECTOR)
+      if (link && !isDisabled(link) && event.key === 'Enter') {
+        void ensureRunning().then(() => play('tap'))
+      }
     }
 
     const onKeyUp = (event: KeyboardEvent) => {

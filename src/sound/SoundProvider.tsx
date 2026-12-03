@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { track } from '../lib/analytics'
 
-type SfxName = 'hover' | 'tap' | 'press' | 'release'
+type SfxName = 'tap' | 'press' | 'release'
 
 type SoundContextValue = {
   enabled: boolean
@@ -20,7 +20,6 @@ const SoundContext = createContext<SoundContextValue | null>(null)
 
 const STORAGE_KEY = 'rodion-sfx'
 const SOURCES: Record<SfxName, string> = {
-  hover: '/sounds/link-tap.mp3',
   tap: '/sounds/link-tap.mp3',
   press: '/sounds/btn-down.mp3',
   release: '/sounds/btn-up.mp3',
@@ -29,19 +28,16 @@ const TONE: Record<
   SfxName,
   { gain: number; lowpass: number; attack: number; rate?: number }
 > = {
-  hover: { gain: 0.1, lowpass: 2800, attack: 0.002, rate: 0.96 },
   tap: { gain: 0.1, lowpass: 5200, attack: 0.0015 },
   press: { gain: 0.21, lowpass: 5200, attack: 0.001 },
   release: { gain: 0.26, lowpass: 4600, attack: 0.001 },
 }
 const PITCH_SPREAD: Record<SfxName, number> = {
-  hover: 0.03,
   tap: 0.02,
   press: 0.02,
   release: 0.03,
 }
 
-const HOVER_SELECTOR = 'a[href], button, [role="button"], summary'
 const MECHANICAL_SELECTOR =
   '.btn, .sound-toggle, .lightbox__close, .lightbox__nav, [role="button"]'
 const INTERACTIVE_SELECTOR = 'a[href], button, [role="button"], summary'
@@ -71,7 +67,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const buffersRef = useRef<Partial<Record<SfxName, AudioBuffer>>>({})
   const loadingRef = useRef<Promise<void> | null>(null)
   const activeRef = useRef(0)
-  const lastHoverRef = useRef<Element | null>(null)
   const pressedPointerRef = useRef<{ el: Element; id: number } | null>(null)
   const pressedKeyRef = useRef<{ el: Element; key: string } | null>(null)
 
@@ -284,33 +279,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       void ensureRunning().then(() => play('release'))
     }
 
-    const onPointerMove = (event: PointerEvent) => {
-      if (!enabledRef.current || event.pointerType !== 'mouse') return
-      const ctx = ctxRef.current
-      if (!ctx || ctx.state !== 'running') return
-
-      const target = event.target instanceof Element ? event.target : null
-      const el = target?.closest(HOVER_SELECTOR)
-      if (!el || isDisabled(el)) {
-        lastHoverRef.current = null
-        return
-      }
-
-      if (el === lastHoverRef.current) return
-      lastHoverRef.current = el
-      play('hover')
-    }
-
-    const onPointerOut = (event: PointerEvent) => {
-      const el = lastHoverRef.current
-      if (!el) return
-
-      const next = event.relatedTarget
-      if (!(next instanceof Node) || !el.contains(next)) {
-        lastHoverRef.current = null
-      }
-    }
-
     document.addEventListener('pointerdown', onGesture, {
       passive: true,
       capture: true,
@@ -321,8 +289,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     document.addEventListener('pointercancel', onPointerCancel, { passive: true })
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('keyup', onKeyUp)
-    document.addEventListener('pointermove', onPointerMove, { passive: true })
-    document.addEventListener('pointerout', onPointerOut, { passive: true })
 
     return () => {
       document.removeEventListener('pointerdown', onGesture, true)
@@ -332,8 +298,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('pointercancel', onPointerCancel)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('keyup', onKeyUp)
-      document.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('pointerout', onPointerOut)
     }
   }, [ensureRunning, play])
 

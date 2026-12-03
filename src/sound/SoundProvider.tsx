@@ -21,13 +21,13 @@ const SoundContext = createContext<SoundContextValue | null>(null)
 const STORAGE_KEY = 'rodion-sfx'
 const SOURCES: Record<SfxName, string> = {
   hover: '/sounds/ui-hover-drop.wav',
-  press: '/sounds/ui-press.wav',
-  release: '/sounds/ui-release.wav',
+  press: '/sounds/ui-press-liquid.wav',
+  release: '/sounds/ui-release-liquid.wav',
 }
 const TONE: Record<SfxName, { gain: number; lowpass: number; attack: number }> = {
   hover: { gain: 0.75, lowpass: 2200, attack: 0.004 },
-  press: { gain: 0.8, lowpass: 4000, attack: 0.0015 },
-  release: { gain: 0.5, lowpass: 3400, attack: 0.002 },
+  press: { gain: 0.8, lowpass: 2800, attack: 0.003 },
+  release: { gain: 0.6, lowpass: 3000, attack: 0.003 },
 }
 const PITCH_SPREAD: Record<SfxName, number> = {
   hover: 0.03,
@@ -65,7 +65,6 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const loadingRef = useRef<Promise<void> | null>(null)
   const activeRef = useRef(0)
   const lastHoverRef = useRef<Element | null>(null)
-  const lastHoverAtRef = useRef(0)
   const pressedPointerRef = useRef<{ el: Element; id: number } | null>(null)
   const pressedKeyRef = useRef<{ el: Element; key: string } | null>(null)
 
@@ -265,14 +264,24 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
       const target = event.target instanceof Element ? event.target : null
       const el = target?.closest(HOVER_SELECTOR)
-      if (!el || el.closest('.sound-toggle') || isDisabled(el)) return
-      if (el === lastHoverRef.current) return
+      if (!el || el.closest('.sound-toggle') || isDisabled(el)) {
+        lastHoverRef.current = null
+        return
+      }
 
+      if (el === lastHoverRef.current) return
       lastHoverRef.current = el
-      const now = performance.now()
-      if (now - lastHoverAtRef.current < 160) return
-      lastHoverAtRef.current = now
       play('hover')
+    }
+
+    const onPointerOut = (event: PointerEvent) => {
+      const el = lastHoverRef.current
+      if (!el) return
+
+      const next = event.relatedTarget
+      if (!(next instanceof Node) || !el.contains(next)) {
+        lastHoverRef.current = null
+      }
     }
 
     document.addEventListener('pointerdown', onGesture, {
@@ -286,6 +295,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('keyup', onKeyUp)
     document.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('pointerout', onPointerOut, { passive: true })
 
     return () => {
       document.removeEventListener('pointerdown', onGesture, true)
@@ -296,6 +306,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('keyup', onKeyUp)
       document.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('pointerout', onPointerOut)
     }
   }, [ensureRunning, play])
 

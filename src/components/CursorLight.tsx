@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { atmosphere } from '../lib/atmosphere'
+import { isLightLite, setLightQuality } from '../lib/lightBudget'
 
 const FOCUS_SELECTOR = '.work-card, .feature__media, .btn'
+const QUIET_SELECTOR =
+  'p, h1, h2, h3, h4, .section__lead, .works__disclaimer, .service, .step, .faq__item, .footer, .hero__note, .feature__facts, .feature__meta'
 const HALO_LERP = 0.08
 const CORE_LERP = 0.16
 const LIGHT_LEVEL = 0.75
@@ -15,6 +18,10 @@ export default function CursorLight() {
     const light = lightRef.current
     const core = coreRef.current
     if (!light || !core) return
+
+    const lite = isLightLite()
+    setLightQuality(lite)
+
     if (!window.matchMedia('(pointer: fine)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
@@ -45,6 +52,10 @@ export default function CursorLight() {
     let lastMove = performance.now()
     let overHeroScene = false
     let overLightSection = false
+    let overQuiet = false
+    let lastFrame = 0
+    let slowFrames = 0
+    let qualityDegraded = lite
     let focusEl: HTMLElement | null = null
     let focusRect: DOMRect | null = null
     let frame = 0
@@ -104,7 +115,22 @@ export default function CursorLight() {
     }
 
     const render = () => {
-      const idle = performance.now() - lastMove > 600
+      const now = performance.now()
+
+      if (!qualityDegraded) {
+        const delta = lastFrame ? now - lastFrame : 0
+        if (delta > 26) slowFrames += 1
+        else slowFrames = Math.max(0, slowFrames - 2)
+
+        if (slowFrames > 60) {
+          qualityDegraded = true
+          setLightQuality(true)
+          slowFrames = 0
+        }
+      }
+      lastFrame = now
+
+      const idle = now - lastMove > 600
       const moveX = pointerX - lastPointerX
       const moveY = pointerY - lastPointerY
       const speed = Math.min(Math.hypot(moveX, moveY) / 90, 1)
@@ -116,21 +142,25 @@ export default function CursorLight() {
       targetCoreScale = 1 + speed * 0.06
       targetCoreOpacity = overLightSection
         ? 0
-        : overHeroScene
-          ? 0.18
-          : idle
-            ? 0.28
-            : 0.38 + speed * 0.05
+        : overQuiet
+          ? 0.12
+          : overHeroScene
+            ? 0.18
+            : idle
+              ? 0.28
+              : 0.38 + speed * 0.05
       targetCoreStretch = focusRect ? 0 : speed * 0.16
       targetGridLight = overLightSection
         ? 0
-        : overHeroScene
-          ? 0.34
-          : focusRect
-            ? 0.64
-            : idle
-              ? 0.42
-              : 0.54
+        : overQuiet
+          ? 0.18
+          : overHeroScene
+            ? 0.34
+            : focusRect
+              ? 0.64
+              : idle
+                ? 0.42
+                : 0.54
 
       if (focusRect && focusEl?.closest('.final')) {
         targetX = focusRect.left + focusRect.width / 2
@@ -159,11 +189,13 @@ export default function CursorLight() {
         targetY = pointerY
         targetOpacity = overLightSection
           ? 0
-          : overHeroScene
-            ? 0.22
-            : idle
-              ? 0.3
-              : 0.45 + speed * 0.06
+          : overQuiet
+            ? 0.16
+            : overHeroScene
+              ? 0.22
+              : idle
+                ? 0.3
+                : 0.45 + speed * 0.06
         targetScale = 1 + speed * 0.12
       }
 
@@ -219,6 +251,7 @@ export default function CursorLight() {
     const start = () => {
       if (running) return
       running = true
+      lastFrame = 0
       frame = window.requestAnimationFrame(render)
     }
 
@@ -236,11 +269,11 @@ export default function CursorLight() {
       pointerX = event.clientX
       pointerY = event.clientY
       lastMove = performance.now()
-      overHeroScene =
-        event.target instanceof Element && event.target.closest('.hero__visual') !== null
-      overLightSection =
-        event.target instanceof Element && event.target.closest('.final') !== null
+      const target = event.target instanceof Element ? event.target : null
+      overHeroScene = !!target?.closest('.hero__visual')
+      overLightSection = !!target?.closest('.final')
       syncFocus(event.target)
+      overQuiet = !!target?.closest(QUIET_SELECTOR) && !focusEl
       start()
 
       window.clearTimeout(idleTimer)
@@ -254,6 +287,7 @@ export default function CursorLight() {
         event.target instanceof Element ? event.target.closest(FOCUS_SELECTOR) : null
       if (el) {
         focusEl = el as HTMLElement
+        overQuiet = false
         updateFocusRect()
         applyAccent()
         lastMove = performance.now()
@@ -281,6 +315,10 @@ export default function CursorLight() {
 
       const under = document.elementFromPoint(pointerX, pointerY)
       overLightSection = under instanceof Element && under.closest('.final') !== null
+      overQuiet =
+        under instanceof Element &&
+        !under.closest(FOCUS_SELECTOR) &&
+        under.closest(QUIET_SELECTOR) !== null
       start()
     }
 

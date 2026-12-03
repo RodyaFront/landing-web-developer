@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { atmosphere } from '../lib/atmosphere'
+import { isLightLite, LIGHT_BUDGET } from '../lib/lightBudget'
 
-const MAX_DPR = 2
+const MAX_DPR = LIGHT_BUDGET.maxDpr
 const BEAM_SIGMA = 290
 const AIR_RADIUS = 270
 const DUST_GAIN = 1.8
@@ -100,6 +101,7 @@ export default function DustField() {
 
     const fine = window.matchMedia('(pointer: fine)').matches
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let liteMode = isLightLite()
     const animated = fine && !reduced
     const staticSprite = makeSprite(mixColor(DEFAULT_COLOR, WARM, 0.1))
 
@@ -115,7 +117,10 @@ export default function DustField() {
     let spriteKey = ''
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+      dpr = Math.min(
+        window.devicePixelRatio || 1,
+        liteMode ? LIGHT_BUDGET.liteDpr : MAX_DPR,
+      )
       width = window.innerWidth
       height = window.innerHeight
       canvas.width = Math.max(1, Math.round(width * dpr))
@@ -138,7 +143,12 @@ export default function DustField() {
     }
 
     const initParticles = () => {
-      const count = Math.min(140, Math.max(100, Math.round(width / 12)))
+      const count = liteMode
+        ? LIGHT_BUDGET.liteDustCount
+        : Math.min(
+            LIGHT_BUDGET.dustCount,
+            Math.max(100, Math.round(width / 12)),
+          )
       particles = Array.from({ length: count }, makeParticle)
     }
 
@@ -266,6 +276,17 @@ export default function DustField() {
       else start()
     }
 
+    const qualityObserver = new MutationObserver(() => {
+      const next = document.documentElement.dataset.lightQuality === 'lite'
+      if (next === liteMode) return
+
+      liteMode = next
+      if (animated) {
+        resize()
+        initParticles()
+      }
+    })
+
     if (animated) {
       resize()
       initParticles()
@@ -277,8 +298,14 @@ export default function DustField() {
       window.addEventListener('resize', drawStatic)
     }
 
+    qualityObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-light-quality'],
+    })
+
     return () => {
       stop()
+      qualityObserver.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('resize', drawStatic)
       document.removeEventListener('visibilitychange', onVisibility)

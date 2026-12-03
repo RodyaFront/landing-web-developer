@@ -289,6 +289,15 @@ html[data-room='final'] .room-light {
   }
 }
 
+html[data-light-quality='lite'] .cursor-light,
+html[data-light-quality='lite'] .blueprint {
+  display: none;
+}
+
+html[data-light-quality='lite'] .dust-field {
+  opacity: 0.6;
+}
+
 @media (max-width: 720px) {
   .page-grid {
     opacity: 0.26;
@@ -719,7 +728,10 @@ summary:focus-visible {
   border: 1px solid rgba(243, 239, 230, 0.16);
   border-radius: 16px;
   background: var(--ink-2);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    var(--occl-shadow, 0 0 transparent);
+  transition: box-shadow 140ms ease-out;
   animation: plate-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -891,6 +903,7 @@ summary:focus-visible {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--ink-2);
+  box-shadow: var(--occl-shadow, 0 0 transparent);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -898,6 +911,7 @@ summary:focus-visible {
   transition:
     border-color 0.2s ease,
     opacity 0.2s ease,
+    box-shadow 140ms ease-out,
     transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -1100,8 +1114,10 @@ summary:focus-visible {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--ink-2);
+  box-shadow: var(--occl-shadow, 0 0 transparent);
   transition:
     border-color 0.2s ease,
+    box-shadow 140ms ease-out,
     transform 0.15s ease;
 }
 
@@ -1443,7 +1459,9 @@ summary:focus-visible {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--ink-2);
+  box-shadow: var(--occl-shadow, 0 0 transparent);
   object-fit: contain;
+  transition: box-shadow 140ms ease-out;
 }
 
 .lightbox__figure--tall {

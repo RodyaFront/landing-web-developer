@@ -5,6 +5,7 @@ const FOCUS_SELECTOR = '.work-card, .feature__media, .btn'
 const HALO_LERP = 0.08
 const CORE_LERP = 0.16
 const CELL = 96
+const LIGHT_LEVEL = 0.75
 
 export default function CursorLight() {
   const lightRef = useRef<HTMLDivElement>(null)
@@ -168,6 +169,9 @@ export default function CursorLight() {
               : 0.45 + speed * 0.06
         targetScale = 1 + speed * 0.12
       }
+
+      targetOpacity *= LIGHT_LEVEL
+      targetCoreOpacity *= LIGHT_LEVEL
 
       x += (targetX - x) * HALO_LERP
       y += (targetY - y) * HALO_LERP

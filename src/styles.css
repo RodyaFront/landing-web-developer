@@ -92,7 +92,6 @@ body::after {
     color-mix(in srgb, var(--light-core) 22%, transparent) 46%,
     transparent 74%
   );
-  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -114,7 +113,6 @@ body::after {
     var(--light-core) 46%,
     transparent 68%
   );
-  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -482,8 +480,15 @@ summary:focus-visible {
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--line);
-  background: var(--ink);
+  background: rgba(5, 9, 26, 0.5);
+  backdrop-filter: blur(32px) saturate(1.15);
+  -webkit-backdrop-filter: blur(32px) saturate(1.15);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: rgba(5, 9, 26, 0.82);
+  }
 }
 
 .site-header__inner {
@@ -892,6 +897,7 @@ summary:focus-visible {
   cursor: zoom-in;
   transition:
     border-color 0.2s ease,
+    opacity 0.2s ease,
     transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -1224,13 +1230,19 @@ summary:focus-visible {
     transform: translateY(0);
   }
 
-  .works__grid:has(.work-card:hover) .work-card:not(:hover) {
-    opacity: 0.72;
+  .works:has(.work-card:hover) .work-card:not(:hover),
+  .works:has(.work-card:hover) .feature__media,
+  .works:has(.feature__media:hover) .work-card,
+  .works:has(.feature__media:hover) .feature__media:not(:hover) {
+    opacity: 0.4;
   }
 }
 
-.works__grid:has(.work-card:focus-visible) .work-card:not(:focus-visible) {
-  opacity: 0.72;
+.works:has(.work-card:focus-visible) .work-card:not(:focus-visible),
+.works:has(.work-card:focus-visible) .feature__media,
+.works:has(.feature__media:focus-visible) .work-card,
+.works:has(.feature__media:focus-visible) .feature__media:not(:focus-visible) {
+  opacity: 0.4;
 }
 
 .work-card:active .work-card__frame {

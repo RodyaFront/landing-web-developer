@@ -29,7 +29,7 @@ const TONE: Record<
   SfxName,
   { gain: number; lowpass: number; attack: number; rate?: number }
 > = {
-  hover: { gain: 0.07, lowpass: 3000, attack: 0.002, rate: 0.96 },
+  hover: { gain: 0.1, lowpass: 2800, attack: 0.002, rate: 0.96 },
   tap: { gain: 0.1, lowpass: 5200, attack: 0.0015 },
   press: { gain: 0.21, lowpass: 5200, attack: 0.001 },
   release: { gain: 0.26, lowpass: 4600, attack: 0.001 },
@@ -41,10 +41,10 @@ const PITCH_SPREAD: Record<SfxName, number> = {
   release: 0.03,
 }
 
-const HOVER_SELECTOR =
-  '.btn, .work-card, .feature__media, .faq__trigger, .lightbox__nav, .lightbox__close'
-const BUTTON_SELECTOR = '.btn, button, [role="button"], summary'
-const LINK_SELECTOR = 'a[href]'
+const HOVER_SELECTOR = 'a[href], button, [role="button"], summary'
+const MECHANICAL_SELECTOR =
+  '.btn, .sound-toggle, .lightbox__close, .lightbox__nav, [role="button"]'
+const INTERACTIVE_SELECTOR = 'a[href], button, [role="button"], summary'
 
 function isDisabled(el: Element) {
   return el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
@@ -222,15 +222,16 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (event.pointerType === 'mouse' && event.button !== 0) return
 
       const target = event.target instanceof Element ? event.target : null
-      const button = target?.closest(BUTTON_SELECTOR)
-      if (button && !button.closest('.sound-toggle') && !isDisabled(button)) {
-        pressedPointerRef.current = { el: button, id: event.pointerId }
+      const mechanical = target?.closest(MECHANICAL_SELECTOR)
+      if (mechanical) {
+        if (mechanical.closest('.sound-toggle') || isDisabled(mechanical)) return
+        pressedPointerRef.current = { el: mechanical, id: event.pointerId }
         void ensureRunning().then(() => play('press'))
         return
       }
 
-      const link = target?.closest(LINK_SELECTOR)
-      if (link && !isDisabled(link)) {
+      const el = target?.closest(INTERACTIVE_SELECTOR)
+      if (el && !el.closest('.sound-toggle') && !isDisabled(el)) {
         void ensureRunning().then(() => play('tap'))
       }
     }
@@ -254,16 +255,22 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (!enabledRef.current || event.repeat) return
 
       const target = event.target instanceof Element ? event.target : null
-      const button = target?.closest(BUTTON_SELECTOR)
-      if (button && !button.closest('.sound-toggle') && !isDisabled(button)) {
-        if (!isActivationKey(event, button)) return
-        pressedKeyRef.current = { el: button, key: event.key }
+      const mechanical = target?.closest(MECHANICAL_SELECTOR)
+      if (mechanical) {
+        if (mechanical.closest('.sound-toggle') || isDisabled(mechanical)) return
+        if (!isActivationKey(event, mechanical)) return
+        pressedKeyRef.current = { el: mechanical, key: event.key }
         void ensureRunning().then(() => play('press'))
         return
       }
 
-      const link = target?.closest(LINK_SELECTOR)
-      if (link && !isDisabled(link) && event.key === 'Enter') {
+      const el = target?.closest(INTERACTIVE_SELECTOR)
+      if (
+        el &&
+        !el.closest('.sound-toggle') &&
+        !isDisabled(el) &&
+        isActivationKey(event, el)
+      ) {
         void ensureRunning().then(() => play('tap'))
       }
     }
@@ -284,7 +291,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
       const target = event.target instanceof Element ? event.target : null
       const el = target?.closest(HOVER_SELECTOR)
-      if (!el || el.closest('.sound-toggle') || isDisabled(el)) {
+      if (!el || isDisabled(el)) {
         lastHoverRef.current = null
         return
       }

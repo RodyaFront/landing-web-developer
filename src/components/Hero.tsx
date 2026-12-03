@@ -4,6 +4,7 @@ import { heroPlates } from '../data/works'
 import TelegramLink from './TelegramLink'
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value))
+const PING_DURATION = 2100
 
 type WorkTitle = { slug: string; title: string }
 
@@ -43,7 +44,7 @@ export default function Hero() {
       target.classList.remove('is-pinged')
       pingTargetRef.current = null
       pingTimerRef.current = null
-    }, 1500)
+    }, PING_DURATION)
   }
 
   useEffect(

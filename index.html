@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a1230" />
+    <title>Rodion</title>
+    <script>
+      (function () {
+        var list = navigator.languages || [navigator.language || 'en'];
+        var pick = 'en';
+        for (var i = 0; i < list.length; i++) {
+          var lang = String(list[i]).toLowerCase();
+          if (lang.indexOf('uk') === 0) { pick = 'uk'; break; }
+          if (lang.indexOf('ru') === 0) { pick = 'ru'; break; }
+        }
+        location.replace('/' + pick + '/');
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting… <a href="/en/">Continue in English</a></p>
+  </body>
+</html>

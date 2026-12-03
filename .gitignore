@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+dist-ssr/
+
+# local
+.tmp/
+*.local
+
+# env
+.env
+.env.*
+!.env.example
+
+# reference clones (not part of the project)
+vendor/
+
+# internal planning docs (public repo)
+PLAN.md
+BRIEF.md
+
+# editor / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

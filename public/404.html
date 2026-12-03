@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 | Rodion</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a1230" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        margin: 0;
+        padding: 32px 20px;
+        background:
+          radial-gradient(900px 600px at 80% 0%, rgba(61, 90, 254, 0.28), transparent 65%),
+          #0a1230;
+        color: #f3efe6;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+
+      .wrap {
+        width: min(100%, 620px);
+      }
+
+      .logo {
+        color: #f3efe6;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .logo span {
+        color: #6d82ff;
+      }
+
+      .code {
+        margin: 64px 0 0;
+        color: #6d82ff;
+        font-size: clamp(4rem, 16vw, 9rem);
+        font-weight: 700;
+        line-height: 0.9;
+        letter-spacing: -0.06em;
+      }
+
+      h1 {
+        margin: 16px 0 0;
+        font-size: clamp(1.6rem, 4vw, 2.6rem);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+
+      p {
+        max-width: 52ch;
+        margin: 18px 0 0;
+        color: #c9c6bd;
+        line-height: 1.55;
+      }
+
+      .langs {
+        color: #8b93ad;
+        font-size: 0.85rem;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin-top: 36px;
+      }
+
+      nav a {
+        padding-bottom: 2px;
+        border-bottom: 1px solid rgba(243, 239, 230, 0.2);
+        color: #f3efe6;
+        text-decoration: none;
+      }
+
+      nav a:hover,
+      nav a:focus-visible {
+        border-color: #6d82ff;
+        color: #6d82ff;
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <a class="logo" href="/">Rodion<span>.</span></a>
+      <p class="code">404</p>
+      <h1>Страница не найдена</h1>
+      <p>Такой страницы нет. Вернитесь на главную или напишите в Telegram, обсудим проект.</p>
+      <p class="langs">Page not found · Сторінку не знайдено · Страница не найдена</p>
+      <nav>
+        <a href="/uk/">Українська</a>
+        <a href="/ru/">Русский</a>
+        <a href="/en/">English</a>
+        <a href="https://t.me/RodyaYA" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </nav>
+    </main>
+  </body>
+</html>

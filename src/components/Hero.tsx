@@ -5,10 +5,54 @@ import TelegramLink from './TelegramLink'
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value))
 
+type WorkTitle = { slug: string; title: string }
+
 export default function Hero() {
   const { t } = useTranslation()
   const titleLines = t('hero.title').split('. ').filter(Boolean)
   const visualRef = useRef<HTMLDivElement>(null)
+  const pingTimerRef = useRef<number | null>(null)
+  const pingTargetRef = useRef<HTMLElement | null>(null)
+  const workItems = t('works.items', { returnObjects: true }) as WorkTitle[]
+  const titleFor = (slug: string) =>
+    workItems.find((item) => item.slug === slug)?.title ?? slug
+
+  const goToWork = (slug: string) => {
+    const target = document.querySelector<HTMLElement>(
+      `[data-work-slug="${slug}"]`,
+    )
+    if (!target) return
+
+    if (pingTimerRef.current) window.clearTimeout(pingTimerRef.current)
+    pingTargetRef.current?.classList.remove('is-pinged')
+
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    target.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'center',
+    })
+
+    target.classList.remove('is-pinged')
+    void target.offsetWidth
+    target.classList.add('is-pinged')
+    pingTargetRef.current = target
+
+    pingTimerRef.current = window.setTimeout(() => {
+      target.classList.remove('is-pinged')
+      pingTargetRef.current = null
+      pingTimerRef.current = null
+    }, 1500)
+  }
+
+  useEffect(
+    () => () => {
+      if (pingTimerRef.current) window.clearTimeout(pingTimerRef.current)
+      pingTargetRef.current?.classList.remove('is-pinged')
+    },
+    [],
+  )
 
   useEffect(() => {
     const visual = visualRef.current
@@ -138,21 +182,28 @@ export default function Hero() {
           <p className="hero__note">{t('hero.note')}</p>
         </div>
 
-        <div className="hero__visual" ref={visualRef} aria-hidden="true">
+        <div className="hero__visual" ref={visualRef}>
           <div className="hero__floor" />
           <div className="hero__glow" />
           <div className="hero__stack">
             {heroPlates.map((plate) => (
-              <figure key={plate.slug} className={`plate ${plate.className}`}>
+              <button
+                key={plate.slug}
+                type="button"
+                className={`plate ${plate.className}`}
+                onClick={() => goToWork(plate.slug)}
+                aria-label={`${titleFor(plate.slug)}. ${t('hero.openWork')}`}
+                title={titleFor(plate.slug)}
+              >
                 <img
                   src={`/works/${plate.slug}-800.webp`}
                   width={plate.w}
                   height={plate.h}
                   alt=""
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                 />
-              </figure>
+              </button>
             ))}
           </div>
         </div>

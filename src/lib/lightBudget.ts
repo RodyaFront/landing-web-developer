@@ -3,7 +3,7 @@ export const LIGHT_BUDGET = {
   liteDpr: 1.5,
   dustCount: 140,
   liteDustCount: 56,
-  maxOccluders: 16,
+  maxOccluders: 20,
   occlusionFps: 30,
 } as const
 

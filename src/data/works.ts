@@ -62,4 +62,7 @@ export const heroPlates = [
   { slug: 'fastbite', className: 'plate--a', w: 800, h: 880 },
   { slug: 'esim-checkout', className: 'plate--b', w: 800, h: 600 },
   { slug: 'saas-landing', className: 'plate--c', w: 800, h: 480 },
+  { slug: 'hostmetrics', className: 'plate--d', w: 800, h: 450 },
+  { slug: 'teotale', className: 'plate--e', w: 720, h: 500 },
+  { slug: 'ancientlens', className: 'plate--f', w: 720, h: 500 },
 ]

@@ -27,6 +27,7 @@ export type Locale = {
     title: string
     subtitle: string
     note: string
+    openWork: string
   }
   works: {
     title: string

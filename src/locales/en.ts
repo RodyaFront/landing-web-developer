@@ -31,6 +31,7 @@ const en: Locale = {
     subtitle:
       'Design, development and launch, end to end. One developer instead of a team, no handoff between designer and developer.',
     note: '5+ years of product development, 150+ dashboards. Timelines: landing 1-3 days, bot 4-6 days.',
+    openWork: 'Go to case',
   },
   works: {
     title: 'Selected work',

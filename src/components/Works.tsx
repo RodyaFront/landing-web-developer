@@ -90,6 +90,7 @@ export default function Works() {
               <article
                 className={`feature ${index % 2 === 1 ? 'feature--reverse' : ''}`}
                 key={item.slug}
+                data-work-slug={item.slug}
               >
                 <button
                   type="button"
@@ -157,7 +158,7 @@ export default function Works() {
             const image = workImages[item.slug] ?? { w: 1600, h: 1200 }
             const large = image.large ?? 1600
             return (
-              <figure className="work" key={item.slug}>
+              <figure className="work" key={item.slug} data-work-slug={item.slug}>
                 <button
                   type="button"
                   className="work-card"

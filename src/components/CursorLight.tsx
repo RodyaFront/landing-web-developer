@@ -6,6 +6,7 @@ const HALO_LERP = 0.08
 const CORE_LERP = 0.16
 const CELL = 96
 const LIGHT_LEVEL = 0.75
+const CORE_LEVEL = 0.75
 
 export default function CursorLight() {
   const lightRef = useRef<HTMLDivElement>(null)
@@ -171,7 +172,7 @@ export default function CursorLight() {
       }
 
       targetOpacity *= LIGHT_LEVEL
-      targetCoreOpacity *= LIGHT_LEVEL
+      targetCoreOpacity *= LIGHT_LEVEL * CORE_LEVEL
 
       x += (targetX - x) * HALO_LERP
       y += (targetY - y) * HALO_LERP

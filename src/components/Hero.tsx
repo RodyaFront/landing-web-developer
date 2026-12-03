@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { heroPlates } from '../data/works'
 import TelegramLink from './TelegramLink'
@@ -12,13 +12,14 @@ export default function Hero() {
   const { t } = useTranslation()
   const titleLines = t('hero.title').split('. ').filter(Boolean)
   const visualRef = useRef<HTMLDivElement>(null)
+  const hitRef = useRef<HTMLDivElement>(null)
   const pingTimerRef = useRef<number | null>(null)
   const pingTargetRef = useRef<HTMLElement | null>(null)
   const workItems = t('works.items', { returnObjects: true }) as WorkTitle[]
   const titleFor = (slug: string) =>
     workItems.find((item) => item.slug === slug)?.title ?? slug
 
-  const goToWork = (slug: string) => {
+  const goToWork = useCallback((slug: string) => {
     const target = document.querySelector<HTMLElement>(
       `[data-work-slug="${slug}"]`,
     )
@@ -45,7 +46,7 @@ export default function Hero() {
       pingTargetRef.current = null
       pingTimerRef.current = null
     }, PING_DURATION)
-  }
+  }, [])
 
   useEffect(
     () => () => {
@@ -54,6 +55,97 @@ export default function Hero() {
     },
     [],
   )
+
+  useEffect(() => {
+    const visual = visualRef.current
+    const hit = hitRef.current
+    if (!visual || !hit) return
+
+    let frame = 0
+    let pointerX = 0
+    let pointerY = 0
+    let active: string | null = null
+
+    const plates = () =>
+      Array.from(visual.querySelectorAll<HTMLElement>('.plate'))
+
+    const setActive = (slug: string | null) => {
+      if (slug === active) return
+      active = slug
+      for (const plate of plates()) {
+        plate.classList.toggle('is-active', plate.dataset.heroWork === slug)
+      }
+    }
+
+    const pick = (x: number, y: number) => {
+      let best: { slug: string; distance: number } | null = null
+
+      for (const plate of plates()) {
+        const rect = plate.getBoundingClientRect()
+        if (
+          x < rect.left - 48 ||
+          x > rect.right + 48 ||
+          y < rect.top - 48 ||
+          y > rect.bottom + 48
+        ) {
+          continue
+        }
+
+        const distance = Math.hypot(
+          (x - (rect.left + rect.width / 2)) / Math.max(rect.width, 1),
+          (y - (rect.top + rect.height / 2)) / Math.max(rect.height, 1),
+        )
+        const slug = plate.dataset.heroWork
+        if (slug && (!best || distance < best.distance)) {
+          best = { slug, distance }
+        }
+      }
+
+      return best?.slug ?? null
+    }
+
+    const update = () => {
+      frame = 0
+      setActive(pick(pointerX, pointerY))
+    }
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      pointerX = event.clientX
+      pointerY = event.clientY
+      schedule()
+    }
+
+    const onLeave = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame)
+        frame = 0
+      }
+      setActive(null)
+    }
+
+    const onClick = (event: MouseEvent) => {
+      pointerX = event.clientX
+      pointerY = event.clientY
+      const slug = active ?? pick(pointerX, pointerY)
+      if (slug) goToWork(slug)
+    }
+
+    hit.addEventListener('pointermove', onMove, { passive: true })
+    hit.addEventListener('pointerleave', onLeave)
+    hit.addEventListener('click', onClick)
+
+    return () => {
+      hit.removeEventListener('pointermove', onMove)
+      hit.removeEventListener('pointerleave', onLeave)
+      hit.removeEventListener('click', onClick)
+      window.cancelAnimationFrame(frame)
+      setActive(null)
+    }
+  }, [goToWork])
 
   useEffect(() => {
     const visual = visualRef.current
@@ -192,6 +284,7 @@ export default function Hero() {
                 key={plate.slug}
                 type="button"
                 className={`plate ${plate.className}`}
+                data-hero-work={plate.slug}
                 onClick={() => goToWork(plate.slug)}
                 aria-label={`${titleFor(plate.slug)}. ${t('hero.openWork')}`}
                 title={titleFor(plate.slug)}
@@ -207,6 +300,7 @@ export default function Hero() {
               </button>
             ))}
           </div>
+          <div ref={hitRef} className="hero__hit" aria-hidden="true" />
         </div>
       </div>
     </section>

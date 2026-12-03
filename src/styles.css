@@ -709,6 +709,14 @@ summary:focus-visible {
   will-change: transform;
 }
 
+.hero__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 .hero__glow {
   position: absolute;
   inset: 8% 0 12% 10%;
@@ -758,7 +766,8 @@ summary:focus-visible {
 }
 
 .plate:hover,
-.plate:focus-visible {
+.plate:focus-visible,
+.plate.is-active {
   z-index: 20;
   scale: 1.045;
   border-color: color-mix(in srgb, var(--light-core) 60%, transparent);

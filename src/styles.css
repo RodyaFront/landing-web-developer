@@ -73,15 +73,16 @@ body::after {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 10;
+  z-index: -3;
   width: 820px;
   height: 820px;
   margin: -410px 0 0 -410px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--light-core) 28%, transparent) 0%,
-    color-mix(in srgb, var(--light-core) 14%, transparent) 38%,
+    transparent 0%,
+    color-mix(in srgb, var(--light-core) 9%, transparent) 24%,
+    color-mix(in srgb, var(--light-core) 22%, transparent) 46%,
     transparent 74%
   );
   mix-blend-mode: screen;
@@ -99,7 +100,13 @@ body::after {
   height: 300px;
   margin: -150px 0 0 -150px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--light-core) 0%, transparent 62%);
+  background: radial-gradient(
+    circle,
+    transparent 0%,
+    transparent 18%,
+    var(--light-core) 46%,
+    transparent 68%
+  );
   mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;

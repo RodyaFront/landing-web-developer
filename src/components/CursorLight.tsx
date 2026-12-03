@@ -102,10 +102,10 @@ export default function CursorLight() {
       targetCoreOpacity = overLightSection
         ? 0
         : overHeroScene
-          ? 0.28
+          ? 0.18
           : idle
-            ? 0.5
-            : 0.68 + speed * 0.08
+            ? 0.28
+            : 0.38 + speed * 0.05
       targetCoreStretch = focusRect ? 0 : speed * 0.16
       targetCellOpacity = overLightSection
         ? 0
@@ -133,9 +133,9 @@ export default function CursorLight() {
           false
         targetX = focusRect.left + focusRect.width / 2
         targetY = focusRect.top + focusRect.height / 2
-        targetOpacity = isWork ? 0.85 : 0.6
+        targetOpacity = isWork ? 0.55 : 0.45
         targetScale = isWork ? 1.1 : 0.72
-        targetCoreOpacity = isWork ? 0.85 : 0.7
+        targetCoreOpacity = isWork ? 0.5 : 0.42
         targetCoreScale = isWork ? 0.8 : 0.6
         targetCoreStretch = 0
         targetCellOpacity = 0
@@ -145,10 +145,10 @@ export default function CursorLight() {
         targetOpacity = overLightSection
           ? 0
           : overHeroScene
-            ? 0.32
+            ? 0.22
             : idle
-              ? 0.45
-              : 0.7 + speed * 0.12
+              ? 0.3
+              : 0.45 + speed * 0.06
         targetScale = 1 + speed * 0.12
       }
 

@@ -6,6 +6,10 @@ export type Locale = {
   a11y: {
     skip: string
   }
+  sound: {
+    enable: string
+    disable: string
+  }
   nav: {
     works: string
     services: string

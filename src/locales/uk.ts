@@ -9,6 +9,10 @@ const uk: Locale = {
   a11y: {
     skip: 'Перейти до вмісту',
   },
+  sound: {
+    enable: 'Увімкнути звук',
+    disable: 'Вимкнути звук',
+  },
   nav: {
     works: 'Роботи',
     services: 'Послуги',

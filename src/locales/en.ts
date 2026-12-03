@@ -9,6 +9,10 @@ const en: Locale = {
   a11y: {
     skip: 'Skip to content',
   },
+  sound: {
+    enable: 'Enable sound',
+    disable: 'Mute sound',
+  },
   nav: {
     works: 'Work',
     services: 'Services',

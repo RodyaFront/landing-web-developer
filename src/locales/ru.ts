@@ -9,6 +9,10 @@ const ru: Locale = {
   a11y: {
     skip: 'Перейти к содержанию',
   },
+  sound: {
+    enable: 'Включить звук',
+    disable: 'Выключить звук',
+  },
   nav: {
     works: 'Работы',
     services: 'Услуги',

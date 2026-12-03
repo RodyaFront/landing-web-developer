@@ -10,12 +10,15 @@ import i18n from './i18n'
 import './styles.css'
 import App from './App'
 import { initAnalytics } from './lib/analytics'
+import { SoundProvider } from './sound/SoundProvider'
 
 document.documentElement.lang = i18n.language
 initAnalytics()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <SoundProvider>
+      <App />
+    </SoundProvider>
   </React.StrictMode>,
 )

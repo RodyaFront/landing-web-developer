@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import SoundToggle from './SoundToggle'
 import TelegramLink from './TelegramLink'
 
 const LANGS = [
@@ -26,6 +27,7 @@ export default function Header() {
         </nav>
 
         <div className="site-header__actions">
+          <SoundToggle />
           <div className="lang" role="group" aria-label="Language">
             {LANGS.map((item) => (
               <a

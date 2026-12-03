@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "lumina-sfx": {
+      "commit": "81939e56b880532b2cb094954a50c5aa7a2ea302",
+      "computedHash": "e9063df6ed819f4d29c3b35afdb397971203587af4d9848f7fd3ca19b8930009",
+      "skillPath": "SKILL.md",
+      "source": "LuminaBench/lumina-sfx",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

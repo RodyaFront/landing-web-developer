@@ -17,6 +17,10 @@ dist-ssr/
 # reference clones (not part of the project)
 vendor/
 
+# installed agent skills with large local sound libraries
+.agents/
+.claude/skills/lumina-sfx/
+
 # internal planning docs (public repo)
 PLAN.md
 BRIEF.md

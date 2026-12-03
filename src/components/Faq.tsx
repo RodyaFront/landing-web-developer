@@ -12,7 +12,7 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(null)
 
   return (
-    <section id="faq" className="section faq">
+    <section id="faq" className="section faq" data-room="faq">
       <div className="shell">
         <h2 className="section__title">{t('faq.title')}</h2>
 

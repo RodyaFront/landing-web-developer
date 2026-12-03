@@ -55,7 +55,7 @@ export default function Works() {
     )
 
   return (
-    <section id="works" className="section works">
+    <section id="works" className="section works" data-room="works">
       <div className="shell">
         <header className="section__head">
           <h2 className="section__title">{t('works.title')}</h2>

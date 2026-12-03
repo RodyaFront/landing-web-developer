@@ -44,6 +44,10 @@ export default function CursorLight() {
     const apply = () => {
       light.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`
       light.style.opacity = opacity.toFixed(3)
+      const root = document.documentElement
+      root.style.setProperty('--gx', `${x.toFixed(1)}px`)
+      root.style.setProperty('--gy', `${y.toFixed(1)}px`)
+      root.style.setProperty('--gopacity', opacity.toFixed(3))
     }
 
     const render = () => {
@@ -189,8 +193,17 @@ export default function CursorLight() {
       window.cancelAnimationFrame(frame)
       light.style.transform = ''
       light.style.opacity = ''
+      const root = document.documentElement
+      root.style.removeProperty('--gx')
+      root.style.removeProperty('--gy')
+      root.style.removeProperty('--gopacity')
     }
   }, [])
 
-  return <div ref={lightRef} className="cursor-light" aria-hidden="true" />
+  return (
+    <>
+      <div className="blueprint" aria-hidden="true" />
+      <div ref={lightRef} className="cursor-light" aria-hidden="true" />
+    </>
+  )
 }

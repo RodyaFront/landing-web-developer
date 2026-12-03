@@ -10,7 +10,7 @@ export default function Experience() {
   const points = t('experience.points', { returnObjects: true }) as Point[]
 
   return (
-    <section className="section experience">
+    <section className="section experience" data-room="experience">
       <div className="shell">
         <h2 className="experience__statement">{t('experience.title')}</h2>
         <p className="section__lead">{t('experience.lead')}</p>

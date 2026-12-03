@@ -12,7 +12,7 @@ export default function Services() {
   const scenarios = t('services.botScenarios', { returnObjects: true }) as string[]
 
   return (
-    <section id="services" className="section services">
+    <section id="services" className="section services" data-room="services">
       <div className="shell">
         <header className="section__head">
           <h2 className="section__title">{t('services.title')}</h2>

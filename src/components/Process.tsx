@@ -10,7 +10,7 @@ export default function Process() {
   const steps = t('process.steps', { returnObjects: true }) as Step[]
 
   return (
-    <section id="process" className="section process">
+    <section id="process" className="section process" data-room="process">
       <div className="shell">
         <h2 className="section__title">{t('process.title')}</h2>
 

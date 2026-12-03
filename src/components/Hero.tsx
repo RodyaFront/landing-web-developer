@@ -117,7 +117,7 @@ export default function Hero() {
   }, [])
 
   return (
-    <section className="hero">
+    <section className="hero" data-room="hero">
       <div className="shell hero__grid">
         <div className="hero__copy">
           <h1 className="hero__title">
@@ -139,6 +139,7 @@ export default function Hero() {
         </div>
 
         <div className="hero__visual" ref={visualRef} aria-hidden="true">
+          <div className="hero__floor" />
           <div className="hero__glow" />
           <div className="hero__stack">
             {heroPlates.map((plate) => (

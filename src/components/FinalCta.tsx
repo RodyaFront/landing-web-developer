@@ -5,7 +5,7 @@ export default function FinalCta() {
   const { t } = useTranslation()
 
   return (
-    <section id="contact" className="final">
+    <section id="contact" className="final" data-room="final">
       <div className="shell final__inner">
         <h2>{t('final.title')}</h2>
         <p>{t('final.text')}</p>

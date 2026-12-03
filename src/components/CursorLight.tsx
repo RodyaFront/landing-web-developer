@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { atmosphere } from '../lib/atmosphere'
 
 const FOCUS_SELECTOR = '.work-card, .feature__media, .btn'
 const HALO_LERP = 0.08
@@ -36,6 +37,8 @@ export default function CursorLight() {
     let targetCellOpacity = 0.3
     let pointerX = x
     let pointerY = y
+    let windX = 0
+    let windY = 0
     let lastPointerX = x
     let lastPointerY = y
     let lastMove = performance.now()
@@ -49,6 +52,11 @@ export default function CursorLight() {
 
     const root = document.documentElement
 
+    const syncColor = () => {
+      const color = getComputedStyle(root).getPropertyValue('--light-core').trim()
+      atmosphere.light.color = color || '#9ab0ff'
+    }
+
     const applyAccent = () => {
       const host = focusEl?.closest('[data-accent]')
       const accent = host?.getAttribute('data-accent')
@@ -59,6 +67,7 @@ export default function CursorLight() {
       } else {
         root.style.removeProperty('--light-core')
       }
+      syncColor()
     }
 
     const updateFocusRect = () => {
@@ -68,6 +77,7 @@ export default function CursorLight() {
         focusEl = null
         focusRect = null
         root.style.removeProperty('--light-core')
+        syncColor()
       }
     }
 
@@ -87,14 +97,21 @@ export default function CursorLight() {
       root.style.setProperty('--cellx', `${Math.floor(cx / CELL) * CELL}px`)
       root.style.setProperty('--celly', `${Math.floor(cy / CELL) * CELL}px`)
       root.style.setProperty('--cellopacity', cellOpacity.toFixed(3))
+
+      atmosphere.light.x = cx
+      atmosphere.light.y = cy
+      atmosphere.light.opacity = coreOpacity
+      atmosphere.light.windX = windX
+      atmosphere.light.windY = windY
     }
 
     const render = () => {
       const idle = performance.now() - lastMove > 600
-      const speed = Math.min(
-        Math.hypot(pointerX - lastPointerX, pointerY - lastPointerY) / 90,
-        1,
-      )
+      const moveX = pointerX - lastPointerX
+      const moveY = pointerY - lastPointerY
+      const speed = Math.min(Math.hypot(moveX, moveY) / 90, 1)
+      windX = moveX
+      windY = moveY
       lastPointerX = pointerX
       lastPointerY = pointerY
 
@@ -188,6 +205,8 @@ export default function CursorLight() {
         coreScale = targetCoreScale
         coreStretch = targetCoreStretch
         cellOpacity = targetCellOpacity
+        windX = 0
+        windY = 0
         apply()
         running = false
         return
@@ -251,6 +270,7 @@ export default function CursorLight() {
         focusEl = null
         focusRect = null
         root.style.removeProperty('--light-core')
+        syncColor()
         start()
       }
     }
@@ -272,6 +292,10 @@ export default function CursorLight() {
       }
     }
 
+    const roomObserver = new MutationObserver(syncColor)
+    roomObserver.observe(root, { attributes: true, attributeFilter: ['data-room'] })
+    syncColor()
+
     document.addEventListener('pointermove', onPointerMove, { passive: true })
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('focusout', onFocusOut)
@@ -286,6 +310,7 @@ export default function CursorLight() {
     }, 650)
 
     return () => {
+      roomObserver.disconnect()
       document.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('focusout', onFocusOut)
@@ -294,6 +319,9 @@ export default function CursorLight() {
       document.removeEventListener('visibilitychange', onVisibility)
       window.clearTimeout(idleTimer)
       window.cancelAnimationFrame(frame)
+      atmosphere.light.opacity = 0
+      atmosphere.light.windX = 0
+      atmosphere.light.windY = 0
       light.style.transform = ''
       light.style.opacity = ''
       core.style.transform = ''

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import CursorLight from './components/CursorLight'
+import DustField from './components/DustField'
 import RoomLight from './components/RoomLight'
 import Header from './components/Header'
 import Hero from './components/Hero'
@@ -19,6 +20,7 @@ export default function App() {
     <>
       <RoomLight />
       <CursorLight />
+      <DustField />
       <a className="skip-link" href="#main">
         {t('a11y.skip')}
       </a>

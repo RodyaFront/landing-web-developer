@@ -228,27 +228,27 @@ html[data-room='final'] .room-light {
   background-image:
     radial-gradient(
       circle,
-      color-mix(in srgb, var(--light-core) 34%, transparent) 1.2px,
+      color-mix(in srgb, var(--light-core) 16%, transparent) 1.2px,
       transparent 1.8px
     ),
     linear-gradient(
       to right,
-      color-mix(in srgb, var(--light-core) 26%, transparent) 1px,
+      color-mix(in srgb, var(--light-core) 14%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--light-core) 26%, transparent) 1px,
+      color-mix(in srgb, var(--light-core) 14%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to right,
-      color-mix(in srgb, var(--light-core) 12%, transparent) 1px,
+      color-mix(in srgb, var(--light-core) 9%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--light-core) 12%, transparent) 1px,
+      color-mix(in srgb, var(--light-core) 9%, transparent) 1px,
       transparent 1px
     );
   background-size:

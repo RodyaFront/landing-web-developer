@@ -125,12 +125,12 @@ export default function CursorLight() {
       targetGridLight = overLightSection
         ? 0
         : overHeroScene
-          ? 0.52
+          ? 0.45
           : focusRect
-            ? 0.96
+            ? 0.82
             : idle
-              ? 0.6
-              : 0.82
+              ? 0.55
+              : 0.72
 
       if (focusRect && focusEl?.closest('.final')) {
         targetX = focusRect.left + focusRect.width / 2
@@ -153,7 +153,7 @@ export default function CursorLight() {
         targetCoreOpacity = isWork ? 0.5 : 0.42
         targetCoreScale = isWork ? 0.8 : 0.6
         targetCoreStretch = 0
-        targetGridLight = 0.96
+        targetGridLight = 0.82
       } else {
         targetX = pointerX
         targetY = pointerY

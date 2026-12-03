@@ -97,7 +97,7 @@ VITE_UMAMI_WEBSITE_ID=...
 - Output directory: `dist`
 - Node: 20+
 
-Домен в meta/OG сейчас - `rodyafront.pages.dev`. При смене домена обновите canonical, `hreflang` и `og:*` в `uk/index.html`, `ru/index.html`, `en/index.html`.
+Домен в meta/OG сейчас - `rodyadev.pages.dev`. При смене домена обновите canonical, `hreflang` и `og:*` в `uk/index.html`, `ru/index.html`, `en/index.html`.
 
 ## Изображения
 

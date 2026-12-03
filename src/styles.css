@@ -144,39 +144,65 @@ html[data-room='final'] .room-light {
   opacity: 0;
 }
 
+.page-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(109, 130, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(109, 130, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(243, 239, 230, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 230, 0.035) 1px, transparent 1px);
+  background-size:
+    480px 480px,
+    480px 480px,
+    96px 96px,
+    96px 96px;
+  opacity: 0.6;
+}
+
 .blueprint {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(109, 130, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(109, 130, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgba(243, 239, 230, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 230, 0.04) 1px, transparent 1px);
+    radial-gradient(circle, rgba(243, 239, 230, 0.25) 1.2px, transparent 1.8px),
+    linear-gradient(to right, rgba(109, 130, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(109, 130, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to right, rgba(243, 239, 230, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 230, 0.09) 1px, transparent 1px);
   background-size:
+    480px 480px,
     480px 480px,
     480px 480px,
     96px 96px,
     96px 96px;
-  opacity: calc(var(--gopacity, 0) * 0.95);
+  opacity: calc(var(--gopacity, 0) * 1.5);
   mask-image: radial-gradient(
-    circle 360px at var(--gx, 70%) var(--gy, 35%),
+    circle 460px at var(--gx, 70%) var(--gy, 35%),
     #000 0%,
-    rgba(0, 0, 0, 0.6) 48%,
-    transparent 76%
+    rgba(0, 0, 0, 0.65) 52%,
+    transparent 80%
   );
   -webkit-mask-image: radial-gradient(
-    circle 360px at var(--gx, 70%) var(--gy, 35%),
+    circle 460px at var(--gx, 70%) var(--gy, 35%),
     #000 0%,
-    rgba(0, 0, 0, 0.6) 48%,
-    transparent 76%
+    rgba(0, 0, 0, 0.65) 52%,
+    transparent 80%
   );
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .blueprint {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-grid {
+    opacity: 0.35;
   }
 }
 

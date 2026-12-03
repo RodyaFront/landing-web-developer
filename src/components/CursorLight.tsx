@@ -202,6 +202,7 @@ export default function CursorLight() {
 
   return (
     <>
+      <div className="page-grid" aria-hidden="true" />
       <div className="blueprint" aria-hidden="true" />
       <div ref={lightRef} className="cursor-light" aria-hidden="true" />
     </>

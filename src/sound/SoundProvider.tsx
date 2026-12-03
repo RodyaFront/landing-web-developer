@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { track } from '../lib/analytics'
 
-type SfxName = 'hover' | 'click'
+type SfxName = 'hover' | 'press' | 'release'
 
 type SoundContextValue = {
   enabled: boolean
@@ -20,18 +20,24 @@ const SoundContext = createContext<SoundContextValue | null>(null)
 
 const STORAGE_KEY = 'rodion-sfx'
 const SOURCES: Record<SfxName, string> = {
-  hover: '/sounds/ui-hover-tap-soft.wav',
-  click: '/sounds/ui-click-press.wav',
+  hover: '/sounds/ui-hover-drop.wav',
+  press: '/sounds/ui-press.wav',
+  release: '/sounds/ui-release.wav',
 }
 const TONE: Record<SfxName, { gain: number; lowpass: number; attack: number }> = {
-  hover: { gain: 0.9, lowpass: 3000, attack: 0.005 },
-  click: { gain: 0.85, lowpass: 6500, attack: 0.0015 },
+  hover: { gain: 0.75, lowpass: 2200, attack: 0.004 },
+  press: { gain: 0.8, lowpass: 4000, attack: 0.0015 },
+  release: { gain: 0.5, lowpass: 3400, attack: 0.002 },
 }
-const PITCH_SPREAD: Record<SfxName, number> = { hover: 0.025, click: 0.025 }
+const PITCH_SPREAD: Record<SfxName, number> = {
+  hover: 0.03,
+  press: 0.02,
+  release: 0.03,
+}
 
 const HOVER_SELECTOR =
   '.btn, .work-card, .feature__media, .faq__trigger, .lightbox__nav, .lightbox__close'
-const CLICK_SELECTOR = 'a, button, [role="button"], summary'
+const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary'
 
 function isDisabled(el: Element) {
   return el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true'
@@ -60,6 +66,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const activeRef = useRef(0)
   const lastHoverRef = useRef<Element | null>(null)
   const lastHoverAtRef = useRef(0)
+  const pressedPointerRef = useRef<{ el: Element; id: number } | null>(null)
+  const pressedKeyRef = useRef<{ el: Element; key: string } | null>(null)
 
   useEffect(() => {
     enabledRef.current = enabled
@@ -162,8 +170,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const next = !enabledRef.current
 
     if (!next) {
-      // Give feedback before muting; the last click is allowed to finish.
-      play('click')
+      // Give feedback before muting; the release tail is allowed to finish.
+      play('release')
     }
 
     enabledRef.current = next
@@ -178,7 +186,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     track('sound_toggle', { enabled: String(next) })
 
     if (next) {
-      void ensureRunning().then(() => play('click'))
+      void ensureRunning().then(() => play('press'))
     } else {
       window.setTimeout(() => {
         if (!enabledRef.current) void ctxRef.current?.suspend()
@@ -195,12 +203,59 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       if (enabledRef.current) void ensureRunning()
     }
 
-    const onClick = (event: MouseEvent) => {
-      if (!enabledRef.current) return
+    const isActivationKey = (event: KeyboardEvent, el: Element) =>
+      event.key === 'Enter' ||
+      (event.key === ' ' &&
+        (el instanceof HTMLButtonElement ||
+          el.getAttribute('role') === 'button' ||
+          el.tagName === 'SUMMARY'))
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!enabledRef.current || !event.isPrimary) return
+      if (event.pointerType === 'mouse' && event.button !== 0) return
+
       const target = event.target instanceof Element ? event.target : null
-      const el = target?.closest(CLICK_SELECTOR)
+      const el = target?.closest(INTERACTIVE_SELECTOR)
       if (!el || el.closest('.sound-toggle') || isDisabled(el)) return
-      void ensureRunning().then(() => play('click'))
+
+      pressedPointerRef.current = { el, id: event.pointerId }
+      void ensureRunning().then(() => play('press'))
+    }
+
+    const onPointerUp = (event: PointerEvent) => {
+      const pressed = pressedPointerRef.current
+      if (!pressed || pressed.id !== event.pointerId) return
+
+      pressedPointerRef.current = null
+      if (!enabledRef.current) return
+      void ensureRunning().then(() => play('release'))
+    }
+
+    const onPointerCancel = (event: PointerEvent) => {
+      if (pressedPointerRef.current?.id === event.pointerId) {
+        pressedPointerRef.current = null
+      }
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!enabledRef.current || event.repeat) return
+
+      const target = event.target instanceof Element ? event.target : null
+      const el = target?.closest(INTERACTIVE_SELECTOR)
+      if (!el || el.closest('.sound-toggle') || isDisabled(el)) return
+      if (!isActivationKey(event, el)) return
+
+      pressedKeyRef.current = { el, key: event.key }
+      void ensureRunning().then(() => play('press'))
+    }
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      const pressed = pressedKeyRef.current
+      if (!pressed || pressed.key !== event.key) return
+
+      pressedKeyRef.current = null
+      if (!enabledRef.current) return
+      void ensureRunning().then(() => play('release'))
     }
 
     const onPointerMove = (event: PointerEvent) => {
@@ -215,7 +270,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
       lastHoverRef.current = el
       const now = performance.now()
-      if (now - lastHoverAtRef.current < 110) return
+      if (now - lastHoverAtRef.current < 160) return
       lastHoverAtRef.current = now
       play('hover')
     }
@@ -225,13 +280,21 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       capture: true,
     })
     document.addEventListener('keydown', onGesture)
-    document.addEventListener('click', onClick)
+    document.addEventListener('pointerdown', onPointerDown, { passive: true })
+    document.addEventListener('pointerup', onPointerUp, { passive: true })
+    document.addEventListener('pointercancel', onPointerCancel, { passive: true })
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('keyup', onKeyUp)
     document.addEventListener('pointermove', onPointerMove, { passive: true })
 
     return () => {
       document.removeEventListener('pointerdown', onGesture, true)
       document.removeEventListener('keydown', onGesture)
-      document.removeEventListener('click', onClick)
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerup', onPointerUp)
+      document.removeEventListener('pointercancel', onPointerCancel)
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keyup', onKeyUp)
       document.removeEventListener('pointermove', onPointerMove)
     }
   }, [ensureRunning, play])

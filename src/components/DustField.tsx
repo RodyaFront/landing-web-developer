@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import { atmosphere } from '../lib/atmosphere'
 
 const MAX_DPR = 2
-const BEAM_SIGMA = 270
-const AIR_RADIUS = 240
+const BEAM_SIGMA = 290
+const AIR_RADIUS = 270
+const DUST_GAIN = 1.8
 const WARM: [number, number, number] = [243, 239, 230]
 const DEFAULT_COLOR: [number, number, number] = [154, 176, 255]
 
@@ -130,8 +131,8 @@ export default function DustField() {
         vx: (Math.random() - 0.5) * 0.16,
         vy: (Math.random() - 0.5) * 0.16,
         depth,
-        size: 0.7 + depth * 2.1,
-        alpha: 0.14 + depth * 0.36,
+        size: 0.8 + depth * 2.3,
+        alpha: 0.18 + depth * 0.42,
         phase: Math.random() * Math.PI * 2,
       }
     }
@@ -143,8 +144,8 @@ export default function DustField() {
 
     const drawParticle = (particle: Particle, brightness: number) => {
       if (brightness <= 0.01) return
-      const size = particle.size * 3.4
-      ctx.globalAlpha = Math.min(0.9, brightness * particle.alpha * 2.1)
+      const size = particle.size * 3.8
+      ctx.globalAlpha = Math.min(0.9, brightness * particle.alpha * 2.4)
       ctx.drawImage(
         sprite,
         particle.x - size / 2,
@@ -161,10 +162,10 @@ export default function DustField() {
 
       for (let i = 0; i < 40; i += 1) {
         const depth = 0.35 + Math.random() * 0.65
-        const size = (0.7 + depth * 2.1) * 3.2
+        const size = (0.8 + depth * 2.3) * 3.4
         const x = Math.random() * width
         const y = Math.random() * height
-        ctx.globalAlpha = 0.1 + depth * 0.16
+        ctx.globalAlpha = 0.13 + depth * 0.18
         ctx.drawImage(staticSprite, x - size / 2, y - size / 2, size, size)
       }
 
@@ -208,17 +209,17 @@ export default function DustField() {
         const dy = particle.y - light.y
         const dist = Math.hypot(dx, dy)
 
-        if (dist < AIR_RADIUS && Math.hypot(light.windX, light.windY) > 2) {
+        if (dist < AIR_RADIUS && Math.hypot(light.windX, light.windY) > 1.5) {
           const falloff = 1 - dist / AIR_RADIUS
-          const push = 0.004 * falloff * particle.depth * step
+          const push = 0.0075 * falloff * particle.depth * step
           particle.vx += light.windX * push
           particle.vy += light.windY * push
         }
 
         particle.vx *= 0.985
         particle.vy *= 0.985
-        particle.vx = Math.max(-1.1, Math.min(1.1, particle.vx))
-        particle.vy = Math.max(-1.1, Math.min(1.1, particle.vy))
+        particle.vx = Math.max(-1.4, Math.min(1.4, particle.vx))
+        particle.vy = Math.max(-1.4, Math.min(1.4, particle.vy))
         particle.x += particle.vx * step
         particle.y += particle.vy * step
 
@@ -237,7 +238,8 @@ export default function DustField() {
             light.opacity *
             beam *
             (0.35 + particle.depth * 0.65) *
-            twinkle
+            twinkle *
+            DUST_GAIN
           drawParticle(particle, brightness)
         }
       }

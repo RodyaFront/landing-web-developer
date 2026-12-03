@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { workImages } from '../data/works'
 import Lightbox from './Lightbox'
@@ -94,6 +94,7 @@ export default function Works() {
                 <button
                   type="button"
                   className="feature__media"
+                  data-accent={image.accent}
                   onClick={() => setActiveIndex(indexOf(item.slug))}
                   aria-haspopup="dialog"
                   aria-label={`${item.title}, ${item.category}. ${t('lightbox.open')}`}
@@ -160,6 +161,8 @@ export default function Works() {
                 <button
                   type="button"
                   className="work-card"
+                  data-accent={image.accent}
+                  style={{ '--work-accent': image.accent } as CSSProperties}
                   onClick={() => setActiveIndex(indexOf(item.slug))}
                   aria-haspopup="dialog"
                   aria-label={`${item.title}, ${item.category}. ${t('lightbox.open')}`}

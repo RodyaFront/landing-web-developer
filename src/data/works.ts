@@ -3,32 +3,57 @@ export type WorkImage = {
   w: number
   h: number
   large?: number
+  accent?: string
   expanded?: { w: number; h: number }
 }
 
 export const workImages: Record<string, WorkImage> = {
-  hostmetrics: { slug: 'hostmetrics', w: 1600, h: 900, expanded: { w: 1600, h: 6965 } },
-  'saas-landing': { slug: 'saas-landing', w: 1600, h: 960 },
-  fastbite: { slug: 'fastbite', w: 1600, h: 1760, expanded: { w: 1600, h: 7307 } },
-  'odessa-opera': { slug: 'odessa-opera', w: 1600, h: 900 },
-  'esim-checkout': { slug: 'esim-checkout', w: 1600, h: 1200 },
-  'fintech-calculator': { slug: 'fintech-calculator', w: 1600, h: 1200 },
-  'casino-slots': { slug: 'casino-slots', w: 1600, h: 1200 },
-  'profile-dashboard': { slug: 'profile-dashboard', w: 1600, h: 1200 },
-  'auth-flow': { slug: 'auth-flow', w: 1600, h: 1200 },
+  hostmetrics: {
+    slug: 'hostmetrics',
+    w: 1600,
+    h: 900,
+    accent: '#8b7cff',
+    expanded: { w: 1600, h: 6965 },
+  },
+  'saas-landing': { slug: 'saas-landing', w: 1600, h: 960, accent: '#3ddc97' },
+  fastbite: {
+    slug: 'fastbite',
+    w: 1600,
+    h: 1760,
+    accent: '#ff7a45',
+    expanded: { w: 1600, h: 7307 },
+  },
+  'odessa-opera': { slug: 'odessa-opera', w: 1600, h: 900, accent: '#4aa8ff' },
+  'esim-checkout': { slug: 'esim-checkout', w: 1600, h: 1200, accent: '#35d0b0' },
+  'fintech-calculator': {
+    slug: 'fintech-calculator',
+    w: 1600,
+    h: 1200,
+    accent: '#b7ff4a',
+  },
+  'casino-slots': { slug: 'casino-slots', w: 1600, h: 1200, accent: '#a35bff' },
+  'profile-dashboard': {
+    slug: 'profile-dashboard',
+    w: 1600,
+    h: 1200,
+    accent: '#8ec5ff',
+  },
+  'auth-flow': { slug: 'auth-flow', w: 1600, h: 1200, accent: '#3ed9c4' },
   teotale: {
     slug: 'teotale',
     w: 1440,
     h: 1000,
     large: 1440,
+    accent: '#8fcf6b',
     expanded: { w: 1440, h: 4453 },
   },
-  notionism: { slug: 'notionism', w: 1600, h: 900 },
+  notionism: { slug: 'notionism', w: 1600, h: 900, accent: '#ff5c7a' },
   ancientlens: {
     slug: 'ancientlens',
     w: 1440,
     h: 1000,
     large: 1440,
+    accent: '#ff6b5e',
     expanded: { w: 1440, h: 1977 },
   },
 }

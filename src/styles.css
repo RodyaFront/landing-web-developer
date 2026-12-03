@@ -123,25 +123,9 @@ body::after {
   pointer-events: none;
 }
 
-.grid-cell {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 96px;
-  height: 96px;
-  border: 1px solid color-mix(in srgb, var(--light-core) 45%, transparent);
-  background: color-mix(in srgb, var(--light-core) 6%, transparent);
-  opacity: var(--cellopacity, 0);
-  transform: translate3d(var(--cellx, 0px), var(--celly, 0px), 0);
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .cursor-light,
-  .cursor-core,
-  .grid-cell {
+  .cursor-core {
     display: none;
   }
 }
@@ -242,29 +226,55 @@ html[data-room='final'] .room-light {
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(circle, rgba(243, 239, 230, 0.25) 1.2px, transparent 1.8px),
-    linear-gradient(to right, rgba(109, 130, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(109, 130, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(to right, rgba(243, 239, 230, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 230, 0.09) 1px, transparent 1px);
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--light-core) 34%, transparent) 1.2px,
+      transparent 1.8px
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--light-core) 26%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--light-core) 26%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--light-core) 12%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--light-core) 12%, transparent) 1px,
+      transparent 1px
+    );
   background-size:
     480px 480px,
     480px 480px,
     480px 480px,
     96px 96px,
     96px 96px;
-  opacity: calc(var(--gopacity, 0) * 1.35);
+  opacity: var(--gopacity, 0);
   mask-image: radial-gradient(
-    circle 460px at var(--gx, 70%) var(--gy, 35%),
+    circle 640px at var(--gx, 70%) var(--gy, 35%),
     #000 0%,
-    rgba(0, 0, 0, 0.65) 52%,
-    transparent 80%
+    rgba(0, 0, 0, 0.92) 18%,
+    rgba(0, 0, 0, 0.68) 38%,
+    rgba(0, 0, 0, 0.38) 58%,
+    rgba(0, 0, 0, 0.14) 76%,
+    transparent 94%
   );
   -webkit-mask-image: radial-gradient(
-    circle 460px at var(--gx, 70%) var(--gy, 35%),
+    circle 640px at var(--gx, 70%) var(--gy, 35%),
     #000 0%,
-    rgba(0, 0, 0, 0.65) 52%,
-    transparent 80%
+    rgba(0, 0, 0, 0.92) 18%,
+    rgba(0, 0, 0, 0.68) 38%,
+    rgba(0, 0, 0, 0.38) 58%,
+    rgba(0, 0, 0, 0.14) 76%,
+    transparent 94%
   );
 }
 

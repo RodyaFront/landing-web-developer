@@ -4,7 +4,6 @@ import { atmosphere } from '../lib/atmosphere'
 const FOCUS_SELECTOR = '.work-card, .feature__media, .btn'
 const HALO_LERP = 0.08
 const CORE_LERP = 0.16
-const CELL = 96
 const LIGHT_LEVEL = 0.75
 const CORE_LEVEL = 0.75
 
@@ -35,8 +34,8 @@ export default function CursorLight() {
     let targetCoreScale = 1
     let coreStretch = 0
     let targetCoreStretch = 0
-    let cellOpacity = 0
-    let targetCellOpacity = 0.3
+    let gridLight = 0
+    let targetGridLight = 0.6
     let pointerX = x
     let pointerY = y
     let windX = 0
@@ -95,10 +94,7 @@ export default function CursorLight() {
 
       root.style.setProperty('--gx', `${cx.toFixed(1)}px`)
       root.style.setProperty('--gy', `${cy.toFixed(1)}px`)
-      root.style.setProperty('--gopacity', coreOpacity.toFixed(3))
-      root.style.setProperty('--cellx', `${Math.floor(cx / CELL) * CELL}px`)
-      root.style.setProperty('--celly', `${Math.floor(cy / CELL) * CELL}px`)
-      root.style.setProperty('--cellopacity', cellOpacity.toFixed(3))
+      root.style.setProperty('--gopacity', gridLight.toFixed(3))
 
       atmosphere.light.x = cx
       atmosphere.light.y = cy
@@ -126,15 +122,15 @@ export default function CursorLight() {
             ? 0.28
             : 0.38 + speed * 0.05
       targetCoreStretch = focusRect ? 0 : speed * 0.16
-      targetCellOpacity = overLightSection
+      targetGridLight = overLightSection
         ? 0
         : overHeroScene
-          ? idle
-            ? 0.18
-            : 0.28
-          : idle
-            ? 0.45
-            : 0.7
+          ? 0.52
+          : focusRect
+            ? 0.96
+            : idle
+              ? 0.6
+              : 0.82
 
       if (focusRect && focusEl?.closest('.final')) {
         targetX = focusRect.left + focusRect.width / 2
@@ -144,7 +140,7 @@ export default function CursorLight() {
         targetCoreOpacity = 0
         targetCoreScale = 0.6
         targetCoreStretch = 0
-        targetCellOpacity = 0
+        targetGridLight = 0
       } else if (focusRect) {
         const isWork =
           (focusEl?.classList.contains('work-card') ||
@@ -157,7 +153,7 @@ export default function CursorLight() {
         targetCoreOpacity = isWork ? 0.5 : 0.42
         targetCoreScale = isWork ? 0.8 : 0.6
         targetCoreStretch = 0
-        targetCellOpacity = 0
+        targetGridLight = 0.96
       } else {
         targetX = pointerX
         targetY = pointerY
@@ -183,7 +179,7 @@ export default function CursorLight() {
       scale += (targetScale - scale) * 0.08
       coreScale += (targetCoreScale - coreScale) * 0.12
       coreStretch += (targetCoreStretch - coreStretch) * 0.15
-      cellOpacity += (targetCellOpacity - cellOpacity) * 0.12
+      gridLight += (targetGridLight - gridLight) * 0.1
 
       apply()
 
@@ -197,7 +193,7 @@ export default function CursorLight() {
         Math.abs(targetScale - scale) < 0.005 &&
         Math.abs(targetCoreScale - coreScale) < 0.005 &&
         Math.abs(targetCoreStretch - coreStretch) < 0.002 &&
-        Math.abs(targetCellOpacity - cellOpacity) < 0.005
+        Math.abs(targetGridLight - gridLight) < 0.005
 
       if (settled) {
         x = targetX
@@ -209,7 +205,7 @@ export default function CursorLight() {
         scale = targetScale
         coreScale = targetCoreScale
         coreStretch = targetCoreStretch
-        cellOpacity = targetCellOpacity
+        gridLight = targetGridLight
         windX = 0
         windY = 0
         apply()
@@ -334,9 +330,6 @@ export default function CursorLight() {
       root.style.removeProperty('--gx')
       root.style.removeProperty('--gy')
       root.style.removeProperty('--gopacity')
-      root.style.removeProperty('--cellx')
-      root.style.removeProperty('--celly')
-      root.style.removeProperty('--cellopacity')
       root.style.removeProperty('--light-core')
     }
   }, [])
@@ -345,7 +338,6 @@ export default function CursorLight() {
     <>
       <div className="page-grid" aria-hidden="true" />
       <div className="blueprint" aria-hidden="true" />
-      <div className="grid-cell" aria-hidden="true" />
       <div ref={lightRef} className="cursor-light" aria-hidden="true" />
       <div ref={coreRef} className="cursor-core" aria-hidden="true" />
     </>
